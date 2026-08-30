@@ -1,0 +1,243 @@
+{
+  "name": "firstgmail-project",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "maxResults": 20,
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "549796da-256e-4028-9a69-c3a29cb6feb3",
+      "name": "Gmail Trigger",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AleqfyBYnpvMokua",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Yeh email padho aur sirf JSON format mein yeh info nikalo:\n\nEmail Content:\n{{ $json.snippet }}\n\nSirf yeh JSON do, koi extra text nahi:\n{\n  \"name\": \"\",\n  \"product\": \"\",\n  \"quantity\": \"\",\n  \"budget\": \"\",\n  \"phone\": \"\"\n}\n\nAgar koi field na mile to empty rakho.",
+        "messages": {
+          "messageValues": [
+            {
+              "type": "AIMessagePromptTemplate",
+              "message": "="
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -112,
+        -16
+      ],
+      "id": "72d3ef6a-fa6e-4e34-9a97-c47a0a0cb683",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -176,
+        176
+      ],
+      "id": "34417113-3674-40a2-9259-a38ddc3f6096",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Tj1G3ens3W2UYeef",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "18268-G9teVRrlUz4Pcm1wMQQr_OXOb6iEpfk7mWtZO8",
+          "mode": "list",
+          "cachedResultName": "Email Lead",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18268-G9teVRrlUz4Pcm1wMQQr_OXOb6iEpfk7mWtZO8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/18268-G9teVRrlUz4Pcm1wMQQr_OXOb6iEpfk7mWtZO8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "NAME": "={{ $json.name }}",
+            "PRODUCT": "={{ $json.product }}",
+            "QUANTITY": "={{ $json.quantity }}",
+            "BUDGET": "={{ $json.budget }}",
+            "PHONE": "={{ $json.phone }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "NAME",
+              "displayName": "NAME",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PRODUCT",
+              "displayName": "PRODUCT",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "QUANTITY",
+              "displayName": "QUANTITY",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "BUDGET",
+              "displayName": "BUDGET",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "PHONE",
+              "displayName": "PHONE",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        80
+      ],
+      "id": "9bcc8194-e015-42e7-9e3d-c54fb3080217",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "XX4HBiAf3t6T2Itt",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const text = $('Basic LLM Chain').item.json.text;\nconst cleaned = text.replace(/```json/g, '').replace(/```/g, '').trim();\nconst parsed = JSON.parse(cleaned);\n\nreturn {\n  name: parsed.name || '',\n  product: parsed.product || '',\n  quantity: parsed.quantity || '',\n  budget: parsed.budget || '',\n  phone: parsed.phone || ''\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        272,
+        48
+      ],
+      "id": "d003680f-3506-462f-8e88-02190b8d4662",
+      "name": "Code in JavaScript"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "bd7c950d-2abb-424c-8473-2fdec1417a05",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8c0fbca28bb24a4004444ba42bc34d96994c670b6ac5cbd94566e6fd21471073"
+  },
+  "nodeGroups": [],
+  "id": "9nQeMutA8evjkBpa",
+  "tags": []
+}
